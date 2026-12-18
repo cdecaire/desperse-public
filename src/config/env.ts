@@ -103,6 +103,12 @@ export const env = {
   TURBO_UPLOAD_URL: getEnvVar('TURBO_UPLOAD_URL', 'https://upload.ardrive.io'),
   DESPERSE_TURBO_WALLET: getEnvVar('DESPERSE_TURBO_WALLET', ''),
   SYSTEM_USER_ID: getEnvVar('SYSTEM_USER_ID', ''),
+
+  // Platform closing (sunset) mode — server-only, NOT VITE_-prefixed.
+  // 'true'/'1' freezes content creation and money-in flows and shows the
+  // closing notice. Read at call time via isPlatformClosing() in
+  // src/config/closing.ts (this snapshot is for reference/debugging only).
+  PLATFORM_CLOSING: getEnvVar('PLATFORM_CLOSING', 'false'),
 } as const;
 
 /**

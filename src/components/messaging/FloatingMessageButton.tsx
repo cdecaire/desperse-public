@@ -15,6 +15,7 @@ import { useThreads, useUnreadCount, type Thread } from '@/hooks/useMessages'
 import { useScrollHideNav } from '@/hooks/useScrollHideNav'
 import { cn } from '@/lib/utils'
 import { Icon } from '@/components/ui/icon'
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing'
 
 type PopoverView = 'threads' | 'conversation' | 'new'
 
@@ -27,6 +28,8 @@ interface FloatingMessageButtonProps {
 export function FloatingMessageButton({ className, hideTrigger = false }: FloatingMessageButtonProps) {
   const { isOpen, activeThread, pendingUser, openMessaging, closeMessaging, setActiveThread, clearActiveThread, clearPendingUser, shouldPollMessages } = useMessaging()
   const [view, setView] = useState<PopoverView>('threads')
+  // New conversations are frozen while the platform is closing
+  const isClosing = useIsPlatformClosing()
   const mobileSheetRef = useRef<HTMLDivElement>(null)
   const desktopPopoverRef = useRef<HTMLDivElement>(null)
   const [viewportHeight, setViewportHeight] = useState<number | null>(null)
@@ -218,7 +221,7 @@ export function FloatingMessageButton({ className, hideTrigger = false }: Floati
           onBack={handleBack}
           onClose={handleClose}
         />
-      ) : view === 'new' ? (
+      ) : view === 'new' && !isClosing ? (
         <NewMessageView
           onBack={handleBack}
           onClose={handleClose}
@@ -231,14 +234,16 @@ export function FloatingMessageButton({ className, hideTrigger = false }: Floati
           <div className="flex items-center justify-between px-4 py-3 border-b shrink-0 bg-background">
             <h2 className="text-base font-semibold">Messages</h2>
             <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleNewMessage}
-                aria-label="New message"
-              >
-                <Icon name="circle-plus" variant="regular" className="text-sm" />
-              </Button>
+              {!isClosing && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleNewMessage}
+                  aria-label="New message"
+                >
+                  <Icon name="circle-plus" variant="regular" className="text-sm" />
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="icon"

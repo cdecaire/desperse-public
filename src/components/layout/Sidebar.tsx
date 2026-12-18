@@ -26,6 +26,7 @@ import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useNotificationCounters } from '../../hooks/useNotificationCounters'
 import { triggerFeedRefresh, smoothScrollTo } from '../../hooks/useFeedRefresh'
 import { NotificationBadge } from '../ui/notification-badge'
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing'
 
 // Skeleton for auth button while Privy initializes
 function AuthButtonSkeleton() {
@@ -73,10 +74,12 @@ export default function Sidebar() {
 
   const profilePath = currentUser?.usernameSlug ? `/profile/${currentUser.usernameSlug}` : '/profile'
 
+  const isClosing = useIsPlatformClosing()
   const baseNavItems: NavItem[] = [
     { path: '/', label: 'Home', icon: 'fa-house' },
     { path: '/explore', label: 'Explore', icon: 'fa-magnifying-glass' },
-    { path: '/create', label: 'Create', icon: 'fa-plus' },
+    // Post creation is frozen while the platform is closing
+    ...(isClosing ? [] : [{ path: '/create', label: 'Create', icon: 'fa-plus' }]),
   ]
   const authNavItems: NavItem[] = isAuthenticated
     ? [

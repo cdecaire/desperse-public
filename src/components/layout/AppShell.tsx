@@ -10,6 +10,7 @@ import { GridOverlayContext } from './GridOverlayContext'
 import { Toaster } from '@/components/ui/toaster'
 import { NetworkBanner } from '@/components/shared/NetworkBanner'
 import { RpcHealthBanner } from '@/components/shared/RpcHealthBanner'
+import { PlatformClosingBanner } from '@/components/shared/PlatformClosingBanner'
 import { LoginModal, useLoginModal } from '@/components/shared/LoginModal'
 import { FloatingMessageButton, MessagingProvider } from '@/components/messaging'
 import { useAuth } from '@/hooks/useAuth'
@@ -142,6 +143,7 @@ export default function AppShell({ children }: AppShellProps) {
       <SableAppShell
         banners={
           <>
+            <PlatformClosingBanner />
             <NetworkBanner />
             <RpcHealthBanner />
           </>

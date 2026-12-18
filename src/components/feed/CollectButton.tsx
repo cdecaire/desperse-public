@@ -39,6 +39,7 @@ import { useRpcHealthContext } from '@/components/providers/RpcHealthProvider';
 import { useWalletConnection } from '@/hooks/useWalletConnection';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveWallet } from '@/hooks/useActiveWallet';
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing';
 
 // Type helpers for server function calls
 type ServerFnInput<T> = { data: T };
@@ -88,7 +89,14 @@ const POLL_INTERVAL_MS = 5000; // 5 seconds
 const MAX_POLL_TIME_MS = 60000; // 60 seconds
 const EXTENDED_MESSAGE_TIME_MS = 60000; // Show extended message after 60s
 
-export function CollectButton({
+/** Hidden while the platform is closing (collecting is frozen). */
+export function CollectButton(props: CollectButtonProps) {
+  const isClosing = useIsPlatformClosing();
+  if (isClosing) return null;
+  return <CollectButtonInner {...props} />;
+}
+
+function CollectButtonInner({
   postId,
   userId,
   isAuthenticated,

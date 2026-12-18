@@ -9,6 +9,7 @@ import Wallets from './Wallets'
 import { triggerFeedRefresh } from '@/hooks/useFeedRefresh'
 import { useScrollHideNav, resetNavVisibility } from '@/hooks/useScrollHideNav'
 import { useProfileUser } from '@/hooks/useProfileQuery'
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing'
 
 // Skeleton for wallet button while auth initializes
 function WalletSkeleton() {
@@ -64,6 +65,9 @@ export default function TopNav() {
     }
   }
 
+  // Post creation is frozen while the platform is closing
+  const isClosing = useIsPlatformClosing()
+
   const pageTitle = getPageTitle(pathname, profileDisplayName, profileSlug)
 
   const leading = isTopLevel ? (
@@ -117,7 +121,7 @@ export default function TopNav() {
   return (
     <AppHeader
       className={`transition-transform duration-200 ${isHidden ? '-translate-y-full' : 'translate-y-0'}`}
-      leading={leading}
+      leading={isTopLevel && isClosing ? undefined : leading}
       title={title}
       actions={actions}
     />

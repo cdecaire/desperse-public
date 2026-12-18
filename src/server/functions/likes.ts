@@ -9,6 +9,7 @@ import { likes, posts, users, collections, notifications } from '@/server/db/sch
 import { eq, and, count, desc, lt, inArray, notInArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { withAuth, withOptionalAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { sendPushNotification, getActorDisplayName } from '@/server/utils/pushDispatch'
 import { isNotificationTypeEnabled } from '@/server/utils/notificationPrefs'
 import { assertNotPairwiseBlocked, PairwiseBlockError, getBlockedUserIdSet } from '@/server/utils/blocks'
@@ -25,6 +26,8 @@ const likeSchema = z.object({
 export const likePost = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('likePost')
+  if (closed) return closed
   try {
     // Authenticate user
     let authResult;

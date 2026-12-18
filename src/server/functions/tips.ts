@@ -7,6 +7,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { withAuth, withOptionalAuth } from "@/server/auth";
+import { getPlatformClosingError } from "@/server/utils/platform-closing";
 import { isPairwiseBlocked } from "@/server/utils/blocks";
 
 const prepareTipSchema = z.object({
@@ -23,6 +24,8 @@ const prepareTipSchema = z.object({
 export const prepareTip = createServerFn({
 	method: "POST",
 }).handler(async (input: unknown) => {
+	const closed = getPlatformClosingError("prepareTip");
+	if (closed) return closed;
 	const result = await withAuth(prepareTipSchema, input);
 	if (!result) {
 		return { success: false, error: "Authentication required" };

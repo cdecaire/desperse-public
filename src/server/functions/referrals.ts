@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
 import { withAuth, withOptionalAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import {
   getPublicReferralProfileStatus as getPublicReferralProfileStatusInternal,
   getReferralLeaderboard as getReferralLeaderboardInternal,
@@ -100,6 +101,8 @@ const customInviteCodeSchema = z.object({
 })
 
 export const updateMyCustomInviteCode = createServerFn({ method: 'POST' }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('updateMyCustomInviteCode')
+  if (closed) return closed
   try {
     const result = await withAuth(customInviteCodeSchema, input)
     if (!result) return { success: false as const, error: 'Authentication required' }

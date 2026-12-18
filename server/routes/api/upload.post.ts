@@ -14,6 +14,7 @@ import { defineEventHandler, readBody, getHeader, createError } from 'h3'
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
 import { authenticateWithToken } from '@/server/auth'
 import { env } from '@/config/env'
+import { isPlatformClosing, PLATFORM_CLOSING } from '@/config/closing'
 
 // Max file size in bytes (25MB to match client-side limit)
 const MAX_UPLOAD_BYTES = Math.min(env.MAX_FILE_SIZE_MB, 25) * 1024 * 1024
@@ -59,6 +60,14 @@ export default defineEventHandler(async (event) => {
         }),
       } as Request,
       onBeforeGenerateToken: async (_pathname, clientPayload) => {
+        // Platform closing: direct uploads only feed post creation, which is frozen
+        if (isPlatformClosing()) {
+          throw createError({
+            statusCode: 403,
+            message: PLATFORM_CLOSING.message,
+          })
+        }
+
         // Verify user is authenticated via Bearer token in clientPayload
         if (!clientPayload) {
           throw createError({

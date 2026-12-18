@@ -10,6 +10,7 @@ import type { DmThread } from '@/server/db/schema'
 import { eq, and, or, desc, lt, count, sql, gt, notInArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { withAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { checkDmEligibility } from '@/server/utils/dm-eligibility-internal'
 import { isModeratorOrAdmin } from '@/server/utils/auth-helpers'
 import { publishNewMessage, publishReadReceipt } from '@/server/utils/ably-publish'
@@ -221,6 +222,11 @@ export const getOrCreateThread = createServerFn({
       }
     }
 
+    // Thread doesn't exist - new conversations are frozen while closing
+    // (existing threads above stay viewable)
+    const closed = getPlatformClosingError('getOrCreateThread')
+    if (closed) return closed
+
     // Thread doesn't exist - check eligibility
     const eligibilityResult = await checkDmEligibility(contextCreatorId, userId)
 
@@ -408,6 +414,8 @@ const sendMessageSchema = z.object({
 export const sendMessage = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('sendMessage')
+  if (closed) return closed
   try {
     const result = await withAuth(sendMessageSchema, input)
     if (!result) {

@@ -9,6 +9,7 @@ import { follows, users, notifications } from '@/server/db/schema'
 import { eq, and, count, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { withAuth, withOptionalAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { sendPushNotification, getActorDisplayName } from '@/server/utils/pushDispatch'
 import { isNotificationTypeEnabled } from '@/server/utils/notificationPrefs'
 import { getBlockedUserIdSet, assertNotPairwiseBlocked, PairwiseBlockError } from '@/server/utils/blocks'
@@ -26,6 +27,8 @@ const followSchema = z.object({
 export const followUser = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('followUser')
+  if (closed) return closed
   try {
     // Authenticate user
     let authResult;

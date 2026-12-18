@@ -6,6 +6,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { withAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 
 const updateCreatorSettingsSchema = z.object({
 	copyrightLicensePreset: z
@@ -78,6 +79,8 @@ export const getCreatorSettings = createServerFn({
 export const updateCreatorSettingsFn = createServerFn({
 	method: 'POST',
 }).handler(async (input: unknown) => {
+	const closed = getPlatformClosingError('updateCreatorSettingsFn')
+	if (closed) return closed
 	try {
 		const result = await withAuth(updateCreatorSettingsSchema, input)
 		if (!result) {

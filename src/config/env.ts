@@ -105,10 +105,10 @@ export const env = {
   SYSTEM_USER_ID: getEnvVar('SYSTEM_USER_ID', ''),
 
   // Platform closing (sunset) mode — server-only, NOT VITE_-prefixed.
-  // 'true'/'1' freezes content creation and money-in flows and shows the
-  // closing notice. Read at call time via isPlatformClosing() in
-  // src/config/closing.ts (this snapshot is for reference/debugging only).
-  PLATFORM_CLOSING: getEnvVar('PLATFORM_CLOSING', 'false'),
+  // Unset: switches on by itself on 2027-01-05 (see src/config/closing.ts).
+  // 'true'/'1' forces it on now, 'false'/'0' forces it off. Read at call time
+  // via isPlatformClosing(); this snapshot is for reference/debugging only.
+  PLATFORM_CLOSING: getEnvVar('PLATFORM_CLOSING', ''),
 } as const;
 
 /**

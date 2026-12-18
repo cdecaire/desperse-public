@@ -24,7 +24,7 @@ describe('platform closing middleware', () => {
   beforeEach(() => {
     mocks.setHeaders.mockReset()
     mocks.setResponseStatus.mockReset()
-    delete process.env.PLATFORM_CLOSING
+    process.env.PLATFORM_CLOSING = 'false'
   })
 
   it('does nothing when closing is off', () => {

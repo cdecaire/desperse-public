@@ -126,8 +126,24 @@ describe("closing flag", () => {
 		expect(parseClosingFlag(undefined)).toBe(false)
 	})
 
-	it("defaults to off and reads env at call time", () => {
+	it("switches on by date when the env var is unset", () => {
 		delete process.env.PLATFORM_CLOSING
+		expect(isPlatformClosing(Date.parse("2027-01-04T23:59:59Z"))).toBe(false)
+		expect(isPlatformClosing(Date.parse("2027-01-05T00:00:00Z"))).toBe(true)
+		expect(isPlatformClosing(Date.parse("2027-06-01T00:00:00Z"))).toBe(true)
+	})
+
+	it("env var forces on or off regardless of date", () => {
+		process.env.PLATFORM_CLOSING = "false"
+		expect(isPlatformClosing(Date.parse("2027-06-01T00:00:00Z"))).toBe(false)
+		process.env.PLATFORM_CLOSING = "0"
+		expect(isPlatformClosing(Date.parse("2027-06-01T00:00:00Z"))).toBe(false)
+		process.env.PLATFORM_CLOSING = "true"
+		expect(isPlatformClosing(Date.parse("2026-12-18T00:00:00Z"))).toBe(true)
+	})
+
+	it("reads env at call time", () => {
+		process.env.PLATFORM_CLOSING = "false"
 		expect(isPlatformClosing()).toBe(false)
 		expect(getPlatformClosingError("test")).toBeNull()
 

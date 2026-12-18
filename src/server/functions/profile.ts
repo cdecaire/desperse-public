@@ -21,6 +21,7 @@ import { z } from 'zod'
 import { env } from '@/config/env'
 import { uploadToBlob, SUPPORTED_IMAGE_TYPES } from '@/server/storage/blob'
 import { withAuth, withOptionalAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { excludeDevPostsForUser } from '@/server/utils/dev-posts'
 import { deleteReplacedBlob } from '@/server/utils/profile'
 import { getPostCollectorsListDirect } from '@/server/utils/follows'
@@ -224,6 +225,8 @@ const uploadHeaderBgSchema = z.object({
 export const uploadHeaderBg = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('uploadHeaderBg')
+  if (closed) return { ...closed, status: 403 }
   try {
     const result = await withAuth(uploadHeaderBgSchema, input)
     if (!result) {
@@ -317,6 +320,8 @@ export const uploadHeaderBg = createServerFn({
 export const uploadAvatar = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('uploadAvatar')
+  if (closed) return { ...closed, status: 403 }
   try {
     const result = await withAuth(uploadAvatarSchema, input)
     if (!result) {
@@ -1177,6 +1182,8 @@ export const getPostCollectorsList = createServerFn({
 export const updateProfile = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('updateProfile')
+  if (closed) return { ...closed, status: 403 }
   try {
     // Authenticate user using withAuth helper
     const result = await withAuth(updateProfileSchema, input)

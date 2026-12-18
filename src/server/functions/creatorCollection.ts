@@ -10,6 +10,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { withAuth } from '@/server/auth';
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { updateCreatorCollection } from '@/server/services/blockchain/compressed/updateCreatorCollection';
 
 const updateCollectionSchema = z.object({
@@ -19,6 +20,8 @@ const updateCollectionSchema = z.object({
 
 export const updateMyCollection = createServerFn({ method: 'POST' }).handler(
   async (input: unknown) => {
+    const closed = getPlatformClosingError('updateMyCollection')
+    if (closed) return { ...closed, status: 403 }
     const result = await withAuth(updateCollectionSchema, input);
     if (!result) {
       return { success: false as const, status: 401, error: 'Authentication required. Please log in.' };

@@ -17,6 +17,7 @@ const USDC_MINT_ADDRESS = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
 import { checkTransactionStatus } from '@/server/services/blockchain/mintCnft';
 import { withAuth } from '@/server/auth';
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { assertNotPairwiseBlocked, PairwiseBlockError } from '@/server/utils/blocks';
 import { getMintWindowStatus } from '@/server/utils/mintWindowStatus';
 import { uploadMetadataJson } from '@/server/storage/blob';
@@ -127,6 +128,8 @@ async function decrementPostSupply(postId: string) {
 export const buyEdition = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown): Promise<BuyEditionResult> => {
+  const closed = getPlatformClosingError('buyEdition')
+  if (closed) return { success: false, error: closed.code, message: closed.error }
   try {
     console.log('[buyEdition] Received request:', {
       hasInput: !!input,

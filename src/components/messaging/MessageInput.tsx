@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { Icon } from '@/components/ui/icon'
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing'
 
 interface MessageInputProps {
   onSend: (content: string) => void
@@ -18,10 +19,14 @@ interface MessageInputProps {
 
 export function MessageInput({
   onSend,
-  disabled = false,
-  placeholder = 'Type a message...',
+  disabled: disabledProp = false,
+  placeholder: placeholderProp = 'Type a message...',
   isLoading = false,
 }: MessageInputProps) {
+  // Messaging is read-only while the platform is closing
+  const isClosing = useIsPlatformClosing()
+  const disabled = disabledProp || isClosing
+  const placeholder = isClosing ? 'Messaging is closed. Desperse is read-only.' : placeholderProp
   const [content, setContent] = useState('')
   const [isMultiline, setIsMultiline] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)

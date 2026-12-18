@@ -16,6 +16,7 @@ import { buildCompressedCollectTransaction } from '@/server/services/blockchain/
 import { getHeliusRpcUrl } from '@/config/env';
 import { snapshotMintedMetadata } from '@/server/utils/mint-snapshot';
 import { withAuth } from '@/server/auth';
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { assertNotPairwiseBlocked, PairwiseBlockError } from '@/server/utils/blocks';
 import { isUniqueViolation } from '@/server/utils/db-errors';
 
@@ -230,6 +231,8 @@ async function getPostCollectCount(postId: string): Promise<number> {
 export const prepareCollect = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown): Promise<CollectPrepareResult> => {
+  const closed = getPlatformClosingError('prepareCollect')
+  if (closed) return { success: false, error: closed.code, message: closed.error }
   try {
     // Authenticate user
     let authResult;

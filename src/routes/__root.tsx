@@ -17,7 +17,7 @@ import { sableIconSet } from '@/lib/sable-icon-adapter'
 
 // Routes that should not be wrapped in the AppShell (standalone pages)
 // Note: '/' is conditionally standalone based on auth state (see RpcHealthProviderWrapper)
-const STANDALONE_ROUTES = ['/about', '/privacy', '/terms', '/fees', '/changelog', '/export-wallet', '/echoes', '/download', '/dev/typography-test', '/dev/home-preview', '/dev/onboarding-preview', '/i', '/onboarding']
+const STANDALONE_ROUTES = ['/about', '/privacy', '/terms', '/fees', '/changelog', '/export-wallet', '/closing', '/echoes', '/download', '/dev/typography-test', '/dev/home-preview', '/dev/onboarding-preview', '/i', '/onboarding']
 import { PrivyProvider } from '../components/providers/PrivyProvider'
 import { RpcHealthProvider } from '../components/providers/RpcHealthProvider'
 import { ThemeProvider } from '../components/providers/ThemeProvider'
@@ -32,13 +32,16 @@ import { getCommittedPathname } from '@/lib/router-state'
 import appCss from '../styles.css?url'
 
 // Server-side loader: pass the Helius WebSocket URL to the client
-// so PrivyProvider can configure rpcSubscriptions without exposing the API key via VITE_
+// so PrivyProvider can configure rpcSubscriptions without exposing the API key via VITE_.
+// Also carries platform closing status (server-only PLATFORM_CLOSING env — the
+// single source of truth; read on the client via usePlatformClosing()).
 const getRpcConfig = createServerFn({ method: 'GET' }).handler(async () => {
   const { getHeliusRpcUrl } = await import('@/config/env')
+  const { getPlatformClosingStatusData } = await import('@/config/closing')
   const httpUrl = getHeliusRpcUrl()
   // Convert https:// → wss:// for WebSocket subscriptions
   const wsUrl = httpUrl ? httpUrl.replace('https://', 'wss://').replace('http://', 'ws://') : null
-  return { heliusWsUrl: wsUrl }
+  return { heliusWsUrl: wsUrl, closing: getPlatformClosingStatusData() }
 })
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({

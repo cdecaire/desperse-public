@@ -20,6 +20,7 @@ import { useRpcHealthContext } from '@/components/providers/RpcHealthProvider';
 import { useWalletConnection } from '@/hooks/useWalletConnection';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveWallet } from '@/hooks/useActiveWallet';
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing';
 import { getClientRpcUrl } from '@/lib/rpc';
 import { Buffer } from 'buffer';
 import bs58 from 'bs58';
@@ -123,7 +124,14 @@ const SIGN_TIMEOUT_MS = 90000;        // Increased to 90s to account for slow RP
 const SEND_TX_TIMEOUT_MS = 30000;     // 30s timeout for sendRawTransaction specifically
 const MINTING_MESSAGE_DELAY_MS = 10000; // Show "minting" message after 10s of confirming
 
-export function BuyButton({
+/** Hidden while the platform is closing (edition sales are frozen). */
+export function BuyButton(props: BuyButtonProps) {
+  const isClosing = useIsPlatformClosing();
+  if (isClosing) return null;
+  return <BuyButtonInner {...props} />;
+}
+
+function BuyButtonInner({
   postId,
   userId,
   price,

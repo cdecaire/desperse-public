@@ -11,6 +11,7 @@ import { useGetOrCreateThread, type Thread } from '@/hooks/useMessages'
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner'
 import { cn } from '@/lib/utils'
 import { Icon } from '@/components/ui/icon'
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing'
 
 interface MessageButtonProps {
   creatorId: string
@@ -23,7 +24,14 @@ interface MessageButtonProps {
   iconOnly?: boolean
 }
 
-export function MessageButton({
+/** Hidden while the platform is closing (new messages are frozen). */
+export function MessageButton(props: MessageButtonProps) {
+  const isClosing = useIsPlatformClosing()
+  if (isClosing) return null
+  return <MessageButtonInner {...props} />
+}
+
+function MessageButtonInner({
   creatorId,
   creatorName,
   creatorSlug,

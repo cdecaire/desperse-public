@@ -12,6 +12,7 @@ import { uploadMetadataJson } from '@/server/storage/blob'
 import { validateCategories, stringsToCategories, categoriesToStrings, type Category } from '@/constants/categories'
 import { isModeratorOrAdmin } from '@/server/utils/auth-helpers'
 import { withAuth, withOptionalAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { processMentions, deleteMentions } from '@/server/utils/mentions'
 import { processHashtags } from '@/server/utils/hashtags'
 import { generateNftMetadata } from '@/server/utils/nft-metadata'
@@ -124,6 +125,8 @@ export const createPost = createServerFn({
   method: 'POST',
 // @ts-expect-error -- TanStack Start dual-context type inference
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('createPost')
+  if (closed) return closed
   try {
     // Verify authentication using withAuth helper
     // This extracts _authorization, verifies token, strips it from input, and parses schema
@@ -1415,6 +1418,8 @@ export const updatePost = createServerFn({
   method: 'POST',
 // @ts-expect-error -- TanStack Start dual-context type inference
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('updatePost')
+  if (closed) return closed
   try {
     // Verify authentication using withAuth helper
     // This extracts _authorization, verifies token, strips it from input, and parses schema

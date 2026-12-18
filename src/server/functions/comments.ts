@@ -9,6 +9,7 @@ import { comments, posts, users, collections, notifications } from '@/server/db/
 import { eq, desc, count, and, lt, inArray, notInArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { withAuth, withOptionalAuth } from '@/server/auth'
+import { getPlatformClosingError } from '@/server/utils/platform-closing'
 import { processMentions, deleteMentions } from '@/server/utils/mentions'
 import { sendPushNotification, getActorDisplayName } from '@/server/utils/pushDispatch'
 import { isNotificationTypeEnabled } from '@/server/utils/notificationPrefs'
@@ -34,6 +35,8 @@ const deleteCommentSchema = z.object({
 export const createComment = createServerFn({
   method: 'POST',
 }).handler(async (input: unknown) => {
+  const closed = getPlatformClosingError('createComment')
+  if (closed) return closed
   try {
     // Authenticate user
     let authResult;

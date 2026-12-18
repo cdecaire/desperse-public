@@ -1,11 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { StaticPageLayout } from '@/components/layout/StaticPageLayout'
+import { PLATFORM_CLOSING } from '@/config/closing'
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing'
 
 export const Route = createFileRoute('/terms')({
   component: TermsPage,
 })
 
 function TermsPage() {
+  const isClosing = useIsPlatformClosing()
+
   return (
     <StaticPageLayout>
       <article className="max-w-none [&>p]:text-body-lg [&>p]:mb-4 [&>ul]:mb-4 [&>ul]:pl-6 [&>ul]:list-disc [&>ul]:space-y-1 [&_li]:text-body-lg">
@@ -359,6 +363,19 @@ function TermsPage() {
         </p>
 
         <h2 className="text-heading-2 mt-12 mb-3">Termination</h2>
+        {isClosing && (
+          <p>
+            <strong>Service closure.</strong> As of {PLATFORM_CLOSING.readOnlySinceLabel}, Desperse is
+            read-only: creating posts, collecting, purchasing editions, tipping, and messaging are no
+            longer available. Until {PLATFORM_CLOSING.exportUntilLabel}, you may continue to log in,
+            browse, export your wallet, transfer your assets out, download content you own, and delete
+            your content or account. Desperse will permanently shut down on{' '}
+            {PLATFORM_CLOSING.exportUntilLabel}, after which the App and any content hosted by Desperse
+            may no longer be available. See{' '}
+            <a href="/closing" className="underline underline-offset-2">desperse.com/closing</a> for
+            details.
+          </p>
+        )}
         <p>
           Desperse may suspend, restrict, or terminate your access to the App at any time, with or
           without notice, for any reason or no reason, including suspected infringement, repeated

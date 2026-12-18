@@ -21,6 +21,7 @@ import { SeekerIcon } from "@/components/tipping/SeekerIcon";
 import { useTip } from "@/hooks/useTip";
 import { useSkrBalance } from "@/hooks/useSkrBalance";
 import { useActiveWallet } from "@/hooks/useActiveWallet";
+import { useIsPlatformClosing } from "@/hooks/usePlatformClosing";
 import { SKR_MINT } from "@/constants/tokens";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +66,9 @@ export function TipButton({
 	className,
 }: TipButtonProps) {
 	const [open, setOpen] = useState(false);
+	// Tipping is frozen while the platform is closing
+	const isClosing = useIsPlatformClosing();
+	if (isClosing) return null;
 
 	return (
 		<>

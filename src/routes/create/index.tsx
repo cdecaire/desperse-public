@@ -15,6 +15,8 @@ import { PageHeader } from '@cdecaire/sable'
 import { Stack } from '@cdecaire/sable/layout'
 import { clearCreateIntent, readCreateIntent } from '@/lib/createIntent'
 import { isOnboardingV1Enabled } from '@/config/env'
+import { useIsPlatformClosing } from '@/hooks/usePlatformClosing'
+import { PlatformClosingNotice } from '@/components/shared/PlatformClosingNotice'
 
 const createSearchSchema = z.object({
   // Optional on input so `<Link to="/create">` doesn't require a search param;
@@ -39,6 +41,16 @@ export const Route = createFileRoute('/create/')({
 })
 
 function CreatePage() {
+  // Post creation is frozen while the platform is closing
+  const isClosing = useIsPlatformClosing()
+  if (isClosing) {
+    return (
+      <div className="pt-4 pb-8">
+        <PlatformClosingNotice />
+      </div>
+    )
+  }
+
   return (
     <AuthGuard>
       <CreateContent />
